@@ -11,6 +11,8 @@ This project detects fraudulent credit card transactions
 using a machine learning model (SMOTE-RF) deployed as a
 real-time Django web application called "FraudGuard AI".
 
+Dataset link: https://www.kaggle.com/datasets/creditcard.csv
+
 ----------------------------------------------------------
 PROJECT STRUCTURE
 ----------------------------------------------------------
