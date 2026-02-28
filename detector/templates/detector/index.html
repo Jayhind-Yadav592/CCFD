@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Card Fraud Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+        }
+        .main-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+        }
+        .section-title {
+            color: #a78bfa;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(167,139,250,0.3);
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+        }
+        .form-control {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #fff;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            padding: 8px 12px;
+            transition: all 0.3s;
+        }
+        .form-control:focus {
+            background: rgba(255,255,255,0.12);
+            border-color: #a78bfa;
+            box-shadow: 0 0 0 3px rgba(167,139,250,0.2);
+            color: #fff;
+        }
+        .form-label {
+            color: #cbd5e1;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .btn-detect {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 12px;
+            padding: 14px 40px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: white;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(102,126,234,0.4);
+        }
+        .btn-detect:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(102,126,234,0.6);
+            color: white;
+        }
+        .btn-reset {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            padding: 14px 30px;
+            color: #cbd5e1;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-reset:hover {
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+        .result-fraud {
+            background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(185,28,28,0.2));
+            border: 2px solid #ef4444;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            animation: pulse 1s ease-in-out;
+        }
+        .result-normal {
+            background: linear-gradient(135deg, rgba(34,197,94,0.2), rgba(21,128,61,0.2));
+            border: 2px solid #22c55e;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            animation: slideIn 0.5s ease;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0; }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .result-icon { font-size: 3rem; margin-bottom: 10px; }
+        .result-text { font-size: 1.5rem; font-weight: 700; color: white; }
+        .result-sub { color: #94a3b8; font-size: 0.9rem; margin-top: 6px; }
+        .stat-badge {
+            background: rgba(167,139,250,0.15);
+            border: 1px solid rgba(167,139,250,0.3);
+            border-radius: 10px;
+            padding: 12px 16px;
+            text-align: center;
+        }
+        .stat-number { font-size: 1.4rem; font-weight: 700; color: #a78bfa; }
+        .stat-label { font-size: 0.75rem; color: #94a3b8; margin-top: 2px; }
+        .hero-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -0.5px;
+        }
+        .hero-subtitle { color: #94a3b8; font-size: 0.95rem; }
+        .input-group-text {
+            background: rgba(167,139,250,0.2);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #a78bfa;
+            border-radius: 10px 0 0 10px;
+        }
+        .tag {
+            display: inline-block;
+            background: rgba(167,139,250,0.15);
+            color: #a78bfa;
+            border-radius: 20px;
+            padding: 3px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin: 2px;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        ::-webkit-scrollbar-thumb { background: #a78bfa; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-dark px-4 py-3" style="background: rgba(0,0,0,0.3); backdrop-filter: blur(10px);">
+    <span class="navbar-brand">
+        <i class="fas fa-shield-alt text-purple me-2" style="color:#a78bfa"></i>
+        FraudGuard AI
+    </span>
+    <div class="d-flex align-items-center gap-3">
+        <span class="tag"><i class="fas fa-circle me-1" style="color:#22c55e; font-size:0.6rem"></i>Model Active</span>
+        <span class="tag">SMOTE-RF v1.0</span>
+    </div>
+</nav>
+
+<div class="container py-4">
+
+    <!-- Hero -->
+    <div class="text-center mb-4">
+        <h1 class="hero-title"><i class="fas fa-credit-card me-2" style="color:#a78bfa"></i>Credit Card Fraud Detection</h1>
+        <p class="hero-subtitle">Powered by SMOTE-Enhanced Random Forest Algorithm</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-badge">
+                <div class="stat-number">284K+</div>
+                <div class="stat-label">Transactions Trained</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-badge">
+                <div class="stat-number">99%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-badge">
+                <div class="stat-number">0.794</div>
+                <div class="stat-label">AUC Score</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-badge">
+                <div class="stat-number">SMOTE-RF</div>
+                <div class="stat-label">Algorithm</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="main-card p-4">
+        <form method="POST">
+            {% csrf_token %}
+
+            <!-- Row 1: Time & Amount -->
+            <p class="section-title"><i class="fas fa-info-circle me-2"></i>Transaction Info</p>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label">Time (seconds)</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-clock"></i></span>
+                        <input type="number" class="form-control" name="Time" value="0" step="any" style="border-radius: 0 10px 10px 0;">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Amount ($)</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-dollar-sign"></i></span>
+                        <input type="number" class="form-control" name="Amount" value="0" step="any" style="border-radius: 0 10px 10px 0;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- PCA Features V1-V28 -->
+            <p class="section-title"><i class="fas fa-chart-bar me-2"></i>PCA Feature Components (V1 - V28)</p>
+            <div class="row g-2 mb-4">
+                {% for i in "1234567890123456789012345678" %}{% endfor %}
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V1</label><input type="number" class="form-control" name="V1" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V2</label><input type="number" class="form-control" name="V2" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V3</label><input type="number" class="form-control" name="V3" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V4</label><input type="number" class="form-control" name="V4" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V5</label><input type="number" class="form-control" name="V5" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V6</label><input type="number" class="form-control" name="V6" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V7</label><input type="number" class="form-control" name="V7" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V8</label><input type="number" class="form-control" name="V8" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V9</label><input type="number" class="form-control" name="V9" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V10</label><input type="number" class="form-control" name="V10" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V11</label><input type="number" class="form-control" name="V11" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V12</label><input type="number" class="form-control" name="V12" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V13</label><input type="number" class="form-control" name="V13" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V14</label><input type="number" class="form-control" name="V14" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V15</label><input type="number" class="form-control" name="V15" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V16</label><input type="number" class="form-control" name="V16" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V17</label><input type="number" class="form-control" name="V17" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V18</label><input type="number" class="form-control" name="V18" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V19</label><input type="number" class="form-control" name="V19" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V20</label><input type="number" class="form-control" name="V20" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V21</label><input type="number" class="form-control" name="V21" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V22</label><input type="number" class="form-control" name="V22" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V23</label><input type="number" class="form-control" name="V23" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V24</label><input type="number" class="form-control" name="V24" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V25</label><input type="number" class="form-control" name="V25" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V26</label><input type="number" class="form-control" name="V26" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V27</label><input type="number" class="form-control" name="V27" value="0" step="any"></div>
+                <div class="col-6 col-md-3 col-lg-2"><label class="form-label">V28</label><input type="number" class="form-control" name="V28" value="0" step="any"></div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex gap-3 justify-content-center">
+                <button type="reset" class="btn btn-reset">
+                    <i class="fas fa-redo me-2"></i>Reset
+                </button>
+                <button type="submit" class="btn btn-detect">
+                    <i class="fas fa-search me-2"></i>Detect Fraud
+                </button>
+            </div>
+        </form>
+
+        <!-- Result -->
+        {% if result %}
+        <div class="mt-4">
+            {% if 'FRAUD' in result %}
+            <div class="result-fraud">
+                <div class="result-icon">🚨</div>
+                <div class="result-text">FRAUD DETECTED!</div>
+                <div class="result-sub">This transaction has been flagged as potentially fraudulent. Please review immediately.</div>
+            </div>
+            {% else %}
+            <div class="result-normal">
+                <div class="result-icon">✅</div>
+                <div class="result-text">Normal Transaction</div>
+                <div class="result-sub">This transaction appears to be legitimate based on our SMOTE-RF model analysis.</div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center mt-4">
+        <p style="color:#475569; font-size:0.8rem;">
+            <i class="fas fa-brain me-1" style="color:#a78bfa"></i>
+            <i style="color:#ffffff">Powered by SMOTE-RF Algorithm &nbsp;|&nbsp;</i>
+            <i class="fas fa-database me-1" style="color:#a78bfa"></i>
+            <i style="color:#ffffff">Trained on ULB Credit Card Dataset &nbsp;|&nbsp;</i>
+            <i class="fab fa-python me-1" style="color:#a78bfa"></i>
+           <i style="color:#ffffff"> Django + Scikit-learn</i>
+        </p>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
